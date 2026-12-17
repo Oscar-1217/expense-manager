@@ -9,7 +9,7 @@ app.use(express.json());
 // GET
 app.get('/api/expenses', (req, res) => {
     const rows = db.prepare('SELECT * FROM expenses ORDER BY date DESC').all();
-    res.join(rows);
+    res.json(rows);
 });
 
 // POST
@@ -17,7 +17,7 @@ app.get('/api/expenses', (req, res) => {
 app.post('/api/expenses', (req, res) => {
     const { type, amount, category, method, date, note } = req.body;
     const result = db
-        .prepare('INSERT INTO expenses (type, amount category, method, date, note) VALUES (?, ?, ?, ?, ?, ?)')
+        .prepare('INSERT INTO expenses (type, amount, category, method, date, note) VALUES (?, ?, ?, ?, ?, ?)')
         .run(type, amount, category, method, date, note);
     const created = db
         .prepare('SELECT * FROM expenses WHERE id = ?')
@@ -26,9 +26,11 @@ app.post('/api/expenses', (req, res) => {
 });
 
 // DELETE
-app.delete('api/expenses/:id', (req, res) => {
-    db.prepare('DELETE FROM expenses WHERE id = ?')
+app.delete('/api/expenses/:id', (req, res) => {
+    console.log('DELETE', req.params.id);
+    const result = db.prepare('DELETE FROM expenses WHERE id = ?')
       .run(req.params.id);
+    console.log('DELETED', result.change)
     res.status(204).end();
 });
 
